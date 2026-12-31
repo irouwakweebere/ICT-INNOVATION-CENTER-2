@@ -1,0 +1,9 @@
+ICT Innovation Center — source package
+
+Public site: from ICT/, run `node server.js` (port 3000).
+Staff CMS: from ICT/ict-cms/, run `node server.js` (port 4000).
+Read README.md and ict-cms/README.md for setup. Configure your own private .env files; none are supplied here.
+Install requirements-face.txt in the Python environment to enable server-side face checks.
+The 25,000 included students are synthetic and cannot submit complaints. The private real test record, enrolled photo, credentials, and live requests are deliberately excluded.
+
+This ZIP contains only source files, examples, synthetic fixtures, and model files.

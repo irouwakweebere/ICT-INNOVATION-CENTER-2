@@ -1,0 +1,27 @@
+{
+  "about": "Synthetic UTME-entry undergraduate roster. These are degree programmes, not postgraduate-only or teaching/clinical subdepartments. Durations marked inferred should be confirmed with the UNN registrar before using for real records.",
+  "sources": [
+    "https://www.unn.edu.ng/departments/",
+    "https://www.unn.edu.ng/academics/admission-2/under-graduate/duration-of-degree-programmes/"
+  ],
+  "faculties": {
+    "Agriculture": {"5": ["Agricultural Economics", "Agricultural Extension", "Animal Science", "Soil Science", "Nutrition and Dietetics", "Home Science and Management", "Food Science and Technology", "Crop Science"]},
+    "Arts": {"4": ["History and International Studies", "Mass Communication", "Archaeology and Tourism", "English and Literary Studies", "Fine and Applied Arts", "Linguistics, Igbo and Nigerian Languages", "Music", "Theatre and Film Studies", "Foreign Languages and Literatures"]},
+    "Biomedical Sciences": {"4": ["Anatomy", "Physiology"]},
+    "Biological Sciences": {"4": ["Biochemistry", "Microbiology", "Plant Science and Biotechnology", "Genetics and Biotechnology", "Zoology and Environmental Biology"]},
+    "Business Administration": {"4": ["Accountancy", "Marketing", "Banking and Finance", "Management"]},
+    "Dentistry": {"6": ["Dentistry"]},
+    "Education": {"4": ["Adult Education", "Arts Education", "Computer Education", "Educational Foundations", "Library and Information Science", "Human Kinetics and Health Education", "Science Education", "Social Science Education"]},
+    "Engineering": {"5": ["Agricultural and Bioresources Engineering", "Civil Engineering", "Electrical Engineering", "Electronic Engineering", "Mechanical Engineering", "Metallurgical and Materials Engineering", "Mechatronic Engineering", "Biomedical Engineering"]},
+    "Environmental Studies": {"4": ["Urban and Regional Planning"], "5": ["Estate Management", "Geoinformatics and Surveying"], "6": ["Architecture"]},
+    "Health Sciences and Technology": {"4": ["Medical Laboratory Sciences", "Medical Rehabilitation", "Nursing Sciences", "Radiography", "Health Administration and Management", "Optometry"]},
+    "Law": {"4": ["Law"]},
+    "Medical Sciences": {"6": ["Medicine and Surgery"]},
+    "Pharmaceutical Sciences": {"5": ["Pharmacy"]},
+    "Social Sciences": {"4": ["Public Administration and Local Government", "Economics", "Political Science", "Social Work", "Religion and Cultural Studies", "Psychology", "Philosophy", "Geography", "Sociology and Anthropology"]},
+    "Physical Sciences": {"4": ["Pure and Industrial Chemistry", "Computer Science", "Geology", "Mathematics", "Physics and Astronomy", "Science Laboratory Technology", "Statistics"]},
+    "Veterinary Medicine": {"6": ["Veterinary Medicine"]},
+    "Vocational and Technical Education": {"4": ["Agricultural Education", "Business Education", "Computer and Robotics Education", "Industrial Technical Education", "Home Economics and Hospitality Management Education"]}
+  },
+  "durationCaveat": "Official duration table explicitly lists some programme durations; unlisted programmes use their faculty's common UTME duration (4, 5 or 6 years). Architecture is 6 years per the official table. Direct-entry students are not modeled. Veterinary specialist units and clinical/Pharmacy subdepartments are not standalone first-year undergraduate programmes."
+}
