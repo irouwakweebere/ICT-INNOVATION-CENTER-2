@@ -6439,6 +6439,7 @@ if (require.main === module) server.on("error", (error) => {
 
 function shutdown(signal) {
   console.log(`\n${signal} received — shutting down gracefully.`);
+  server.closeAllConnections();
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 5_000).unref();
 }

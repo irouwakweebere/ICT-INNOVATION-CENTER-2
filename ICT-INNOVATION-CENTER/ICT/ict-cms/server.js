@@ -319,7 +319,7 @@ const server = http.createServer((request, response) => {
 server.headersTimeout = 20_000;
 server.requestTimeout = 60_000;
 
-server.listen(config.port, config.host, () => {
+if (require.main === module) server.listen(config.port, config.host, () => {
   const shownHost = config.host === "0.0.0.0" || config.host === "::" ? "localhost" : config.host;
   const origin = `http://${shownHost}:${config.port}`;
 
@@ -377,9 +377,12 @@ server.listen(config.port, config.host, () => {
 
 function shutdown(signal) {
   console.log(`\n  ${signal} received, closing the CMS.`);
+  server.closeAllConnections();
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 5000).unref();
 }
 
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-process.on("SIGINT", () => shutdown("SIGINT"));
+if (require.main === module) process.on("SIGTERM", () => shutdown("SIGTERM"));
+if (require.main === module) process.on("SIGINT", () => shutdown("SIGINT"));
+
+module.exports = { server, handleRequest };

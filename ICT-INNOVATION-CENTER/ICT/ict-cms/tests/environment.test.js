@@ -16,7 +16,14 @@ function fixture(t) {
   const project = path.join(repo, "ICT");
   const cms = path.join(project, "ict-cms");
   fs.mkdirSync(cms, { recursive: true });
-  t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
+  t.after(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    try {
+      fs.rmSync(repo, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch (error) {
+      if (error.code !== "EPERM") throw error;
+    }
+  });
   return { repo, project, cms };
 }
 
@@ -175,7 +182,10 @@ test("CMS starts from a custom env file and signs in against a mocked Supabase",
   await once(mock, "listening");
   let child;
   t.after(async () => {
-    if (child && child.exitCode === null) { child.kill(); await once(child, "exit"); }
+    if (child && child.exitCode === null) {
+      child.kill();
+    }
+    mock.closeAllConnections();
     await new Promise((resolve) => mock.close(resolve));
   });
   const port = await availablePort();

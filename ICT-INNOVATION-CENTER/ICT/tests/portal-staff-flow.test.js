@@ -136,6 +136,13 @@ test("Portal creation needs face proof and has no public payment gate", async ()
 });
 
 test("outside bookings persist for staff review without starting checkout", async () => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const date = [
+    tomorrow.getFullYear(),
+    String(tomorrow.getMonth() + 1).padStart(2, "0"),
+    String(tomorrow.getDate()).padStart(2, "0")
+  ].join("-");
   const body = {
     meetingType: "outside",
     bookingType: "meeting",
@@ -146,11 +153,11 @@ test("outside bookings persist for staff review without starting checkout", asyn
     department: "Computer Science",
     location: "Benin City",
     description: "Please visit my office.",
-    date: "2026-12-30",
+    date,
     time: "10:00",
     endTime: "11:00",
-    selectedDates: ["2026-12-30"],
-    days: [{ date: "2026-12-30", time: "10:00", endTime: "11:00" }]
+    selectedDates: [date],
+    days: [{ date, time: "10:00", endTime: "11:00" }]
   };
   const before = site.meetings.length;
   const result = await request("/api/meetings", "POST", body);
