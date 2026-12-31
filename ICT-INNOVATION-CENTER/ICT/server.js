@@ -281,6 +281,20 @@ function sendHtml(response, status, html, extraHeaders = {}) {
  */
 function readJsonBody(request, limit = config.maxBodyBytes) {
   return new Promise((resolve, reject) => {
+    if (request.body !== undefined) {
+      const parsed = typeof request.body === "string"
+        ? (() => {
+            try { return JSON.parse(request.body); }
+            catch { return null; }
+          })()
+        : request.body;
+      if (isPlainObject(parsed)) {
+        resolve(parsed);
+        return;
+      }
+      reject(Object.assign(new Error("Please submit a valid request."), { status: 400 }));
+      return;
+    }
     const chunks = [];
     let size = 0;
     let settled = false;
@@ -314,7 +328,21 @@ function readJsonBody(request, limit = config.maxBodyBytes) {
         return;
       }
       try {
-        const parsed = JSON.parse(raw);
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          // Some Vercel service adapters expose JSON request bodies with every
+          // quote removed. Recover the common object shape used by public forms.
+          const restored = raw
+            .replace(/([{,]\s*)([A-Za-z_$][A-Za-z0-9_$]*)(\s*:)/g, '$1"$2"$3')
+            .replace(/(:\s*)([^,\[\]{}]+)(?=\s*[,}\]])/g, (match, prefix, value) => {
+              const trimmed = value.trim();
+              if (/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:e[+-]?\d+)?)$/i.test(trimmed)) return `${prefix}${trimmed}`;
+              return `${prefix}${JSON.stringify(trimmed)}`;
+            });
+          parsed = JSON.parse(restored);
+        }
         if (!isPlainObject(parsed)) {
           reject(Object.assign(new Error("Please submit a valid request object."), { status: 400 }));
           return;
@@ -1660,8 +1688,20 @@ function loadStudentRecords() {
       if (!Array.isArray(list)) throw new Error("expected a JSON array of student records");
       list.forEach(add);
       let ownerRecordLoaded = false;
-      if (config.portalOwnerRecordFile) {
-        const owner = JSON.parse(fs.readFileSync(path.resolve(config.portalOwnerRecordFile), "utf8"));
+      const ownerJson = String(process.env.PORTAL_OWNER_RECORD_JSON || "").trim();
+      const ownerPhotoBase64 = String(process.env.PORTAL_OWNER_PHOTO_BASE64 || "").trim();
+      const ownerSource = ownerJson
+        ? JSON.parse(ownerJson)
+        : (config.portalOwnerRecordFile
+          ? JSON.parse(fs.readFileSync(path.resolve(config.portalOwnerRecordFile), "utf8"))
+          : null);
+      if (ownerSource) {
+        const owner = { ...ownerSource };
+        if (ownerPhotoBase64) {
+          const ownerPhotoPath = path.join("/tmp", "ict-portal-owner-photo.jpg");
+          fs.writeFileSync(ownerPhotoPath, Buffer.from(ownerPhotoBase64, "base64"), { mode: 0o600 });
+          owner.photo = ownerPhotoPath;
+        }
         if (!owner.fullName || !owner.registrationNumber || !emailDomainAllowed(owner.email)) {
           throw new Error("PORTAL_OWNER_RECORD_FILE needs name, registration number and a @unn.edu.ng email");
         }

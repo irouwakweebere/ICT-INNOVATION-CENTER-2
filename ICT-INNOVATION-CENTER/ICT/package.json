@@ -8,5 +8,8 @@
   "scripts": {
     "site": "node server.js",
     "cms": "node ict-cms/server.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.3.0"
   }
 }

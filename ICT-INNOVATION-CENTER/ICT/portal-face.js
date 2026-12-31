@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawn } = require("node:child_process");
+const { get } = require("@vercel/blob");
 
 function createPortalFace({ root, secret, isProduction, googleConfigured, readGoogleEmail, emailAllowed, findStudent, normalizeReg, guard, readBody, reply, studentEmail }) {
   const proofName = "ict_portal_face";
@@ -46,7 +47,19 @@ function createPortalFace({ root, secret, isProduction, googleConfigured, readGo
     if (current.registration !== normalizeReg(student.registrationNumber) || current.email !== eligibleEmail(student)) return false;
     return !googleConfigured() || readGoogleEmail(request) === current.email;
   }
-  function checkIdentity(request, response, body) {
+  async function ensureOwnerPhoto(photoPath) {
+    if (fs.existsSync(photoPath)) return photoPath;
+    const blobPath = String(process.env.PORTAL_OWNER_PHOTO_BLOB_PATH || "").trim();
+    if (!blobPath) return "";
+    const result = await get(blobPath, { access: "private" });
+    if (!result || result.statusCode !== 200) return "";
+    fs.mkdirSync(path.dirname(photoPath), { recursive: true });
+    const chunks = [];
+    for await (const chunk of result.stream) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    fs.writeFileSync(photoPath, Buffer.concat(chunks), { mode: 0o600 });
+    return photoPath;
+  }
+  async function checkIdentity(request, response, body) {
     const found = findStudent(body.registrationNumber, body.name);
     if (found.status !== "ok") { reply(response, 403, { error: "That name and registration number could not be verified." }); return null; }
     const student = found.student;
@@ -60,10 +73,13 @@ function createPortalFace({ root, secret, isProduction, googleConfigured, readGo
       reply(response, 403, { error: "Sign in with the @unn.edu.ng Google account on this record before the camera check." }); return null;
     }
     const photo = path.resolve(root, student.photo || "");
-    if (!student.photo || !fs.existsSync(photo) || !fs.statSync(photo).isFile()) {
+    let enrolledPhoto = "";
+    try { enrolledPhoto = await ensureOwnerPhoto(photo); }
+    catch (error) { console.error("[portal] Could not load enrolled photo:", error.message); }
+    if (!student.photo || !enrolledPhoto || !fs.existsSync(enrolledPhoto) || !fs.statSync(enrolledPhoto).isFile()) {
       reply(response, 409, { error: "There is no enrolled face photo on this record yet." }); return null;
     }
-    return { student, email, photo };
+    return { student, email, photo: enrolledPhoto };
   }
   function prune() {
     for (const [id, item] of challenges) {
@@ -99,7 +115,7 @@ function createPortalFace({ root, secret, isProduction, googleConfigured, readGo
     let body;
     try { body = await readBody(request, 8192); }
     catch (error) { return reply(response, error.status || 400, { error: error.message }); }
-    const identity = checkIdentity(request, response, body);
+    const identity = await checkIdentity(request, response, body);
     if (!identity) return;
     prune();
     const id = crypto.randomBytes(24).toString("hex");
