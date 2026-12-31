@@ -247,7 +247,7 @@ function notFoundPage() {
       <div class="mark">ICT</div>
       <h1>Nothing here</h1>
       <p>That address is not part of the CMS.</p>
-      <a href="/">Back to the CMS</a>
+      <a href="/cms/">Back to the CMS</a>
     </main>
   </body>
 </html>`;
@@ -259,7 +259,18 @@ function notFoundPage() {
 
 async function handleRequest(request, response) {
   const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
-  const pathname = url.pathname;
+  if (url.pathname === "/cms") {
+    response.writeHead(308, { Location: "/cms/", ...SECURITY_HEADERS });
+    response.end();
+    return;
+  }
+  const cmsPrefix = "/cms";
+  const pathname = url.pathname === cmsPrefix
+    ? "/"
+    : url.pathname.startsWith(`${cmsPrefix}/`)
+      ? url.pathname.slice(cmsPrefix.length)
+      : url.pathname;
+  url.pathname = pathname;
 
   // Headers a sandboxed pane needs before the browser will let it read an
   // answer. Attached to the response object so every sendJson picks them up.

@@ -219,7 +219,10 @@ function holdToken(token) {
 
 async function api(path, options = {}) {
   const token = heldToken();
-  const response = await fetch(`/api/${path}`, {
+  const cmsPrefix = window.location.pathname === "/cms" || window.location.pathname.startsWith("/cms/")
+    ? "/cms"
+    : "";
+  const response = await fetch(`${cmsPrefix}/api/${path}`, {
     credentials: "same-origin",
     ...options,
     // Callers pass their own headers; merge rather than replace, or a caller

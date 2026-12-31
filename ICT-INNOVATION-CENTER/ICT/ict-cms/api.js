@@ -1767,7 +1767,7 @@ function resetLinkForRequest(request, token) {
     try {
       const url = new URL(configured);
       if (url.protocol !== "http:" && url.protocol !== "https:") return "";
-      origin = url.origin;
+      origin = `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
     } catch {
       return "";
     }
