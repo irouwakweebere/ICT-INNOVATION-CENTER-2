@@ -4,12 +4,22 @@
     "app": {
       "root": ".",
       "runtime": "node",
-      "entrypoint": "api/index.js"
+      "entrypoint": "api/index.js",
+      "functions": {
+        "api/index.js": {
+          "includeFiles": "{index.html,styles.css,app.js,assets/**,test-roster/**,face-models/**}"
+        }
+      }
     },
     "ict-cms": {
       "root": "ict-cms",
       "runtime": "node",
       "entrypoint": "api/index.js",
+      "functions": {
+        "api/index.js": {
+          "includeFiles": "ict-cms/{index.html,style.css,app.js}"
+        }
+      },
       "bindings": [
         {
           "type": "service",
