@@ -59,6 +59,24 @@ function createPortalFace({ root, secret, isProduction, googleConfigured, readGo
     fs.writeFileSync(photoPath, Buffer.concat(chunks), { mode: 0o600 });
     return photoPath;
   }
+  async function runFaceService(payload) {
+    const base = String(process.env.FACE_SERVICE_URL || "").trim().replace(/\/+$/, "");
+    if (!base) return null;
+    const requestPayload = { ...payload };
+    if (payload.recordPhoto) {
+      const photo = path.resolve(payload.recordPhoto);
+      requestPayload.recordPhoto = "";
+      requestPayload.recordPhotoBase64 = fs.readFileSync(photo).toString("base64");
+    }
+    const response = await fetch(`${base}/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestPayload),
+      signal: AbortSignal.timeout(20_000)
+    });
+    if (!response.ok) throw new Error(`Face service returned HTTP ${response.status}`);
+    return response.json();
+  }
   async function checkIdentity(request, response, body) {
     const found = findStudent(body.registrationNumber, body.name);
     if (found.status !== "ok") { reply(response, 403, { error: "That name and registration number could not be verified." }); return null; }
@@ -92,6 +110,10 @@ function createPortalFace({ root, secret, isProduction, googleConfigured, readGo
     }
   }
   function runDetector(payload) {
+    if (String(process.env.FACE_SERVICE_URL || "").trim()) {
+      return runFaceService(payload).then((result) => result || { match: false, reason: "Camera checking is unavailable. Try again later." })
+        .catch((error) => ({ match: false, reason: error.message || "Camera checking is unavailable. Try again later." }));
+    }
     return new Promise((resolve) => {
       const child = spawn(process.env.PORTAL_FACE_PYTHON || "python3", [path.join(root, "verify-liveness.py")], { cwd: root, stdio: ["pipe", "pipe", "pipe"] });
       let output = "";

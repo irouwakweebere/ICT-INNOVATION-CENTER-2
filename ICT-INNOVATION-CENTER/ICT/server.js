@@ -134,7 +134,11 @@ const config = {
   // http://localhost:4000 meant the link was wrong for everyone except the
   // person who wrote it. Empty hides the link.
   cmsUrl: (process.env.CMS_URL || process.env.CMS_PUBLIC_URL || "").trim().replace(/\/+$/, ""),
-  dataDir: process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, "data"),
+  dataDir: process.env.DATA_DIR
+    ? path.resolve(process.env.DATA_DIR)
+    : process.env.VERCEL
+      ? path.join("/tmp", "ict-data")
+      : path.join(ROOT, "data"),
   maxBodyBytes: 64 * 1024,
   maxUploadBytes: 4 * 1024 * 1024,
   // Per-desk submission budget, passed to guardSubmit as a bucket. Twelve in

@@ -5,6 +5,14 @@
       "root": ".",
       "runtime": "node",
       "entrypoint": "api/index.js",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "face",
+          "format": "url",
+          "env": "FACE_SERVICE_URL"
+        }
+      ],
       "functions": {
         "api/index.js": {
           "includeFiles": "{index.html,styles.css,app.js,assets/**,test-roster/**,face-models/**}"
@@ -28,6 +36,16 @@
           "env": "WEBSITE_URL"
         }
       ]
+    },
+    "face": {
+      "root": ".",
+      "runtime": "python",
+      "entrypoint": "api/face.py",
+      "functions": {
+        "api/face.py": {
+          "includeFiles": "{verify-liveness.py,face-models/**}"
+        }
+      }
     }
   },
   "rewrites": [
